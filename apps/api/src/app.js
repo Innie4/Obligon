@@ -45,7 +45,9 @@ export function createApp() {
   const origins = [...new Set([
     ...env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
     env.APP_URL.replace(/\/$/, ""),
-    "https://obligon.vercel.app"
+    "https://obligon.vercel.app",
+    "https://obligonafrica.com",
+    "https://www.obligonafrica.com"
   ])];
   app.use(cors({ origin: origins.length ? origins : true, credentials: true }));
 
