@@ -17,6 +17,7 @@ export type CustomerPageKey =
   | "card"
   | "wallet"
   | "stations"
+  | "benefits"
   | "support"
   | "transactionDetail"
   | "reportProblem"
@@ -51,6 +52,7 @@ export type CustomerTransaction = {
 export const customerNav: CustomerNavItem[] = [
   { key: "overview", label: "Overview", href: "/customer" },
   { key: "card", label: "My Card", href: "/customer/card" },
+  { key: "benefits", label: "Benefits & Rewards", href: "/customer/benefits" },
   { key: "transactions", label: "History", href: "/customer/transactions" },
   { key: "stations", label: "Stations", href: "/customer/stations" },
   { key: "support", label: "Support", href: "/customer/support" }
@@ -66,6 +68,7 @@ export const pageTitles: Record<CustomerPageKey, string> = {
   overview: "Dashboard Overview",
   transactions: "Transaction History",
   card: "My Card",
+  benefits: "Member Benefits & Rewards",
   wallet: "Wallet Management",
   stations: "Nearby Stations",
   support: "Support Center",

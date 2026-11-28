@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, BellRing, ChartNoAxesCombined, Gift, Wrench } from "lucide-react";
+import { ArrowRight, BellRing, ChartNoAxesCombined, Gift, Wrench, Sparkles, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/services";
 import { customerFeatureAvailable } from "@/lib/customer-entitlements";
 import { benefitAmountKobo, benefitMoney } from "@/lib/benefit-money";
@@ -209,4 +209,143 @@ export function CustomerGeneratorRepairs() {
       void mutate(`/${confirmRepair.id}/accept`, { quoteVersion: quote.version, idempotencyKey: acceptIntents.current.get(`${confirmRepair.id}:${quote.version}`) }, "Payment status updated. Review your repair receipt.");
     }} /> : null}
   </section>;
+}
+
+export function CustomerBenefitsPage() {
+  const { data: access } = useCustomerAccess();
+  const [activeTab, setActiveTab] = React.useState<"all" | "cashback" | "analytics" | "alerts" | "repairs">("all");
+
+  React.useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash === "cashback" || hash === "analytics" || hash === "alerts" || hash === "repairs") {
+        setActiveTab(hash as "all" | "cashback" | "analytics" | "alerts" | "repairs");
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    handleHash();
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  }, []);
+
+  const tabs: Array<{ id: "all" | "cashback" | "analytics" | "alerts" | "repairs"; label: string; icon: typeof Sparkles; badge?: string }> = [
+    { id: "all", label: "All Benefits", icon: Sparkles },
+    { id: "cashback", label: "Cashback Rewards", icon: Gift, badge: "5% Active" },
+    { id: "analytics", label: "Purchase Analytics", icon: ChartNoAxesCombined },
+    { id: "alerts", label: "Spending Alerts", icon: BellRing },
+    { id: "repairs", label: "Generator Repairs", icon: Wrench, badge: "Subsidized" },
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-4 sm:px-8 lg:px-12">
+      {/* Microsoft Fluent UI Header Banner */}
+      <div className="rounded-2xl border border-[#edebe9] bg-gradient-to-r from-white via-[#fcfdfc] to-[#f4f9f4] p-6 shadow-sm sm:p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#dff6dd] px-3 py-1 text-xs font-bold text-[#107c41]">
+              <ShieldCheck size={14} />
+              <span>Obligon Member Benefits</span>
+            </div>
+            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-obligon-navy sm:text-3xl">
+              Member Benefits & Rewards
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#605e5c]">
+              Track your exact cashbacks, monitor multi-fuel consumption analytics, configure smart spending threshold alerts, and access subsidized generator maintenance.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <a
+              href="#cashback"
+              onClick={() => setActiveTab("cashback")}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-obligon-green px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-obligon-green/90"
+            >
+              <Gift size={16} />
+              <span>Redeem Cashback</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Microsoft Fluent Quick KPI Summary Cards */}
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="rounded-xl border border-[#edebe9] bg-white p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[#605e5c]">Cashback Benefit</p>
+            <p className="mt-1 font-display text-xl font-bold text-obligon-navy sm:text-2xl">5% Flat</p>
+            <p className="mt-0.5 text-[11px] text-[#107c41] font-semibold">Gold & Platinum tier</p>
+          </div>
+          <div className="rounded-xl border border-[#edebe9] bg-white p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[#605e5c]">Wallet Redemption</p>
+            <p className="mt-1 font-display text-xl font-bold text-obligon-navy sm:text-2xl">Instant</p>
+            <p className="mt-0.5 text-[11px] text-[#605e5c]">No points conversion</p>
+          </div>
+          <div className="rounded-xl border border-[#edebe9] bg-white p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[#605e5c]">Labour Subsidy</p>
+            <p className="mt-1 font-display text-xl font-bold text-obligon-navy sm:text-2xl">Up to 100%</p>
+            <p className="mt-0.5 text-[11px] text-obligon-blue font-semibold">Generator servicing</p>
+          </div>
+          <div className="rounded-xl border border-[#edebe9] bg-white p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[#605e5c]">Budget Alerts</p>
+            <p className="mt-1 font-display text-xl font-bold text-obligon-navy sm:text-2xl">Smart In-App/Email</p>
+            <p className="mt-0.5 text-[11px] text-[#605e5c]">Custom thresholds</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Microsoft Fluent Pivot / Tab Navigation */}
+      <div className="mt-8 border-b border-[#edebe9]">
+        <nav className="flex space-x-2 overflow-x-auto no-scrollbar" aria-label="Benefits tabs">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (tab.id !== "all") {
+                    window.location.hash = tab.id;
+                  } else {
+                    history.replaceState(null, "", window.location.pathname);
+                  }
+                }}
+                className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
+                  active
+                    ? "border-obligon-green text-obligon-green font-bold bg-[#f8fbf8] rounded-t-lg"
+                    : "border-transparent text-[#605e5c] hover:border-[#c8c6c4] hover:text-[#201f1e]"
+                }`}
+              >
+                <Icon size={16} className={active ? "text-obligon-green" : "text-[#605e5c]"} />
+                <span>{tab.label}</span>
+                {tab.badge && (
+                  <span className="rounded-full bg-[#dff6dd] px-2 py-0.5 text-[10px] font-bold text-[#107c41]">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Fluent Panels Content */}
+      <div className="mt-6 space-y-8">
+        {(activeTab === "all" || activeTab === "cashback") && <CustomerRewards />}
+        {(activeTab === "all" || activeTab === "analytics") && (
+          customerFeatureAvailable(access, "Fuel Consumption Analytics") ? (
+            <CustomerPurchaseAnalytics />
+          ) : activeTab === "analytics" ? (
+            <div className="mt-8 rounded-2xl border border-obligon-border bg-white p-7 text-center">
+              <ChartNoAxesCombined size={36} className="mx-auto text-obligon-green/60" />
+              <h3 className="mt-3 font-display text-lg font-bold text-obligon-navy">Fuel Analytics Included in Your Plan</h3>
+              <p className="mt-1 text-sm text-[#605e5c]">Analytics provide complete visibility into your fuel spend and litres dispensed.</p>
+              <div className="mt-4"><CustomerPurchaseAnalytics /></div>
+            </div>
+          ) : null
+        )}
+        {(activeTab === "all" || activeTab === "alerts") && <CustomerSpendingAlerts />}
+        {(activeTab === "all" || activeTab === "repairs") && <CustomerGeneratorRepairs />}
+      </div>
+    </div>
+  );
 }

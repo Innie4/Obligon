@@ -4,7 +4,15 @@ import { badRequest,forbidden,unauthorized } from './errors.js';
 
 export function authMethodSettings() {
  const app=new URL(env.APP_URL),rpID=env.WEBAUTHN_RP_ID||app.hostname;
- const origins=[...new Set([env.APP_URL,...env.CORS_ORIGINS.split(',')].map(value=>{
+ const origins=[...new Set([
+  env.APP_URL,
+  ...env.CORS_ORIGINS.split(','),
+  'https://obligon.vercel.app',
+  'https://obligonafrica.com',
+  'https://www.obligonafrica.com',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+ ].map(value=>{
   try{const url=new URL(value.trim());return url.origin;}catch{return null;}
  }).filter(Boolean))].filter(origin=>{
   const url=new URL(origin),local=['localhost','127.0.0.1','[::1]'].includes(url.hostname);

@@ -70,14 +70,14 @@ export function ModalFrame({
   const dialogRef = React.useRef<HTMLElement>(null);
   useDialogFocus(dialogRef, onClose);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-[#20251f]/55 px-0 backdrop-blur-sm sm:place-items-center sm:px-5">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#20251f]/55 p-4 backdrop-blur-sm sm:p-5">
       <section
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`max-h-[94vh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-lg sm:rounded-2xl ${
+        className={`max-h-[94vh] w-full overflow-y-auto rounded-2xl bg-white shadow-lg animate-in fade-in zoom-in-95 duration-200 ${
           size === "wide" ? "sm:max-w-[1040px]" : "sm:max-w-[560px]"
         }`}
       >

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SubscriptionPanel } from "@/components/shared/SubscriptionPanel";
 import { sellingUnitLabel, partnerAllowedFuels } from "../../../../packages/shared/partner-access.mjs";
 import { CustomerFuelCheckout } from "./CustomerFuelCheckout";
-import { CustomerBenefitsOverview, CustomerGeneratorRepairs, CustomerSpendingAlerts } from "./CustomerBenefits";
+import { CustomerBenefitsOverview, CustomerGeneratorRepairs, CustomerSpendingAlerts, CustomerBenefitsPage } from "./CustomerBenefits";
 import { StationLocationControl, useStationLocation } from "./StationLocationControl";
 import { CustomerPreferencesPanel } from "./CustomerTheme";
 import { useCustomerAccess } from "./CustomerAccess";
@@ -2836,6 +2836,7 @@ export function CustomerScreen({ pageKey }: { pageKey: CustomerPageKey }) {
     overview: <OverviewPage balanceRefreshKey={balanceRefreshKey} />,
     transactions: <TransactionsPage />,
     card: <CardPage onModal={setModal} refreshKey={cardRefreshKey} onCardChange={(card) => setCardStatus(card?.status ?? null)} subscription={subscription} onSubscriptionChange={refreshSubscription} canEditProjection={canEditProjection} projectionLabel={projection?.projectedLabel ?? "Not set"} onEditProjection={openSpendProjection} />,
+    benefits: <CustomerBenefitsPage />,
     wallet: <WalletPage onModal={setModal} balanceRefreshKey={balanceRefreshKey} />,
     stations: <StationsPage />,
     support: <SupportPage onModal={setModal} />,

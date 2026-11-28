@@ -32,7 +32,7 @@ export function DialogFrame({ children, onClose, ariaLabel = "Obligon LTD dialog
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-end bg-[#20251f]/55 px-0 backdrop-blur-sm sm:place-items-center sm:px-5"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#20251f]/55 p-4 backdrop-blur-sm sm:p-5"
       onMouseDown={onClose}
     >
       <section
@@ -42,7 +42,7 @@ export function DialogFrame({ children, onClose, ariaLabel = "Obligon LTD dialog
         aria-label={ariaLabel}
         tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
-        className="max-h-[94dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-hero outline-none sm:max-w-[560px] sm:rounded-2xl"
+        className="max-h-[94dvh] w-full overflow-y-auto overscroll-contain rounded-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-hero outline-none sm:max-w-[560px] animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="flex items-center justify-between border-b border-[#e0e7de] px-6 py-5">
           <p className="font-display text-lg font-bold tracking-tight">Obligon LTD</p>

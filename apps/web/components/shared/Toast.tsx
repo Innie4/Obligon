@@ -34,7 +34,7 @@ const toneConfig: Record<ToastTone, { icon: React.ComponentType<LucideProps>; ri
   info: { icon: Info, ring: "border-obligon-blue/40", bg: "bg-white", text: "text-obligon-blue" }
 };
 
-export function ToastProvider({ children, placement = "corner" }: { children: React.ReactNode; placement?: "corner" | "center" }) {
+export function ToastProvider({ children, placement = "center" }: { children: React.ReactNode; placement?: "corner" | "center" }) {
   const [items, setItems] = React.useState<ToastItem[]>([]);
   const itemsRef = React.useRef<ToastItem[]>([]);
   const timers = React.useRef(new Map<number, number>());
@@ -79,7 +79,8 @@ export function ToastProvider({ children, placement = "corner" }: { children: Re
       if (itemsRef.current.length >= 4) dismiss(itemsRef.current[0].id);
       itemsRef.current = [...itemsRef.current, { id, tone, message }];
       setItems(itemsRef.current);
-      if (tone === "success" || tone === "info") timers.current.set(id, window.setTimeout(() => dismiss(id), 4500));
+      // Auto-dismiss after 3.5 seconds
+      timers.current.set(id, window.setTimeout(() => dismiss(id), 3500));
     },
     [dismiss]
   );
@@ -98,33 +99,54 @@ export function ToastProvider({ children, placement = "corner" }: { children: Re
   return (
     <ToastContext.Provider value={value}>
       <StatusPopupProvider placement={placement}>{children}</StatusPopupProvider>
-      <div data-toast-placement={placement} className={placement === "center"
-        ? "admin-feedback-stack pointer-events-none fixed left-1/2 top-1/2 z-[120] flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),440px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto"
-        : "pointer-events-none fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-[100] flex w-[min(92vw,360px)] flex-col gap-3 lg:bottom-4"}>
-        {items.map((item) => {
-          const config = toneConfig[item.tone];
-          const Icon = config.icon;
-          return (
-            <div
-              key={item.id}
-              role={item.tone === "error" ? "alert" : "status"}
-              aria-atomic="true"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${config.ring} ${config.bg} px-4 py-3 shadow-hero`}
-            >
-              <Icon size={20} className={`mt-0.5 shrink-0 ${config.text}`} />
-              <p className="min-w-0 flex-1 break-words text-sm font-medium leading-6 text-obligon-navy">{item.message}</p>
-              <button
-                type="button"
-                onClick={() => dismiss(item.id)}
-                aria-label="Dismiss notification"
-                className="grid size-11 shrink-0 place-items-center rounded-lg text-obligon-text hover:bg-obligon-panel"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          );
-        })}
-      </div>
+      {items.length > 0 && (
+        <div
+          data-toast-placement={placement}
+          className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/25 backdrop-blur-[2px] transition-all animate-in fade-in duration-150"
+        >
+          <div className="flex w-full max-w-[440px] flex-col gap-3">
+            {items.map((item) => {
+              const config = toneConfig[item.tone];
+              const Icon = config.icon;
+              return (
+                <div
+                  key={item.id}
+                  role={item.tone === "error" ? "alert" : "status"}
+                  aria-atomic="true"
+                  className={`pointer-events-auto flex flex-col rounded-2xl border ${config.ring} ${config.bg} p-5 shadow-2xl animate-in fade-in zoom-in-95 duration-200`}
+                >
+                  <div className="flex items-start gap-3">
+                    <Icon size={22} className={`mt-0.5 shrink-0 ${config.text}`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-display text-sm font-bold uppercase tracking-wider text-obligon-navy">
+                        {item.tone === "error" ? "Notice" : item.tone === "warning" ? "Please Check" : item.tone === "success" ? "Success" : "Update"}
+                      </p>
+                      <p className="mt-1 break-words text-sm font-medium leading-5 text-obligon-text">{item.message}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => dismiss(item.id)}
+                      aria-label="Dismiss notification"
+                      className="grid size-9 shrink-0 place-items-center rounded-lg text-obligon-text hover:bg-obligon-mist transition"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <div className="mt-4 flex items-center justify-end gap-2 border-t border-obligon-border pt-3">
+                    <button
+                      type="button"
+                      onClick={() => dismiss(item.id)}
+                      className="inline-flex h-9 items-center justify-center rounded-xl bg-obligon-green px-5 text-xs font-bold text-white shadow-sm hover:bg-obligon-green/90 transition"
+                    >
+                      Okay
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </ToastContext.Provider>
   );
 }

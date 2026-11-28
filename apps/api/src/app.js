@@ -47,7 +47,9 @@ export function createApp() {
     env.APP_URL.replace(/\/$/, ""),
     "https://obligon.vercel.app",
     "https://obligonafrica.com",
-    "https://www.obligonafrica.com"
+    "https://www.obligonafrica.com",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
   ])];
   app.use(cors({ origin: origins.length ? origins : true, credentials: true }));
 

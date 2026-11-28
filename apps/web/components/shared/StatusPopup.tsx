@@ -74,20 +74,25 @@ function PopupCard({ popup, onDismiss, otherProgress = 0 }: { popup: StatusPopup
         {popup.onRetry || popup.action ? <div className="mt-3 flex flex-wrap items-center gap-2">
           {popup.onRetry ? <button type="button" onClick={popup.onRetry} className="min-h-11 rounded-lg bg-obligon-green px-4 text-sm font-bold text-white hover:bg-[#315600] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obligon-green">{popup.retryLabel ?? "Try again"}</button> : null}
           {popup.action}
-        </div> : null}
+          {popup.dismissible !== false && popup.tone !== "loading" && popup.tone !== "pending" ? (
+            <button type="button" onClick={onDismiss} className="min-h-11 rounded-lg border border-obligon-border bg-white px-4 text-sm font-bold text-obligon-navy hover:bg-obligon-mist transition">Okay</button>
+          ) : null}
+        </div> : popup.dismissible !== false && popup.tone !== "loading" && popup.tone !== "pending" ? (
+          <div className="mt-3 flex items-center justify-end">
+            <button type="button" onClick={onDismiss} className="inline-flex h-9 items-center justify-center rounded-xl bg-obligon-green px-4 text-xs font-bold text-white shadow-sm hover:bg-obligon-green/90 transition">Okay</button>
+          </div>
+        ) : null}
       </div>
       {popup.dismissible !== false ? <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-lg text-obligon-text hover:bg-obligon-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obligon-green"><X size={17} aria-hidden="true" /></button> : null}
     </section>
   );
 }
 
-function PopupStack({ children, placement = "corner" }: { children: React.ReactNode; placement?: "corner" | "center" }) {
-  return <div data-status-popup-stack data-popup-placement={placement} className={placement === "center"
-    ? "admin-feedback-stack pointer-events-none fixed left-1/2 top-1/2 z-[120] flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),440px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto overscroll-contain"
-    : "pointer-events-none fixed right-3 top-[calc(5rem+env(safe-area-inset-top))] z-[120] flex max-h-[calc(100dvh-11rem)] w-[min(calc(100vw-1.5rem),400px)] flex-col gap-3 overflow-y-auto overscroll-contain sm:right-5 sm:top-5"}>{children}</div>;
+function PopupStack({ children, placement = "center" }: { children: React.ReactNode; placement?: "corner" | "center" }) {
+  return <div data-status-popup-stack data-popup-placement={placement} className="pointer-events-none fixed left-1/2 top-1/2 z-[140] flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),440px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-200">{children}</div>;
 }
 
-export function StatusPopupProvider({ children, placement = "corner" }: { children: React.ReactNode; placement?: "corner" | "center" }) {
+export function StatusPopupProvider({ children, placement = "center" }: { children: React.ReactNode; placement?: "corner" | "center" }) {
   const [items, setItems] = React.useState<PopupItem[]>([]);
   const [overlays, setOverlays] = React.useState<{ id: string; host: HTMLElement }[]>([]);
   const hostKeys = React.useRef(new WeakMap<HTMLElement, string>());
@@ -151,6 +156,15 @@ export function StatusPopup(props: StatusPopupProps) {
   React.useEffect(() => {
     setDismissed(false);
   }, [tone, title, message, retryLabel, dismissible, icon]);
+  React.useEffect(() => {
+    if (tone === "success" || tone === "info") {
+      const timer = window.setTimeout(() => {
+        if (context) context.remove(id);
+        else setDismissed(true);
+      }, 3500);
+      return () => window.clearTimeout(timer);
+    }
+  }, [context, id, tone]);
   React.useEffect(() => {
     const target = anchor.current?.closest<HTMLElement>('[role="dialog"], dialog[open]') ?? document.body;
     if (context) context.register({ id, host: target, tone, title, message, onRetry, retryLabel, action, dismissible, icon });

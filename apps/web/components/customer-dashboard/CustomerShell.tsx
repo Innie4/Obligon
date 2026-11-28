@@ -9,6 +9,7 @@ import {
   ChevronDown,
   CircleHelp,
   CreditCard,
+  Gift,
   Grid2X2,
   History,
   MapPinned,
@@ -38,6 +39,7 @@ type CustomerShellProps = {
 const iconMap: Record<CustomerPageKey, React.ReactNode> = {
   overview: <Grid2X2 size={20} />,
   card: <CreditCard size={20} />,
+  benefits: <Gift size={20} />,
   transactions: <History size={20} />,
   stations: <MapPinned size={20} />,
   support: <CircleHelp size={20} />,
@@ -49,6 +51,7 @@ const iconMap: Record<CustomerPageKey, React.ReactNode> = {
 };
 
 function pageForPath(pathname: string): CustomerPageKey {
+  if (pathname.includes("/benefits")) return "benefits";
   if (pathname.includes("/transactions")) return "transactions";
   if (pathname.includes("/card")) return "card";
   if (pathname.includes("/wallet")) return "wallet";
