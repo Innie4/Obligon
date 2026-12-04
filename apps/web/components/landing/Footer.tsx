@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { assets } from "./assets";
+import { DashboardLogo } from "@/components/shared/DashboardLogo";
 
 const footerColumns = [
   {
@@ -33,20 +32,14 @@ const footerColumns = [
 
 export function Footer() {
   return (
-    <footer id="contact" className="bg-obligon-navy py-20 text-white" data-node-id="2:228">
+    <footer id="contact" className="border-t border-obligon-border bg-white py-20 text-obligon-navy" data-node-id="2:228">
       <div className="mx-auto w-full max-w-landing min-w-0 px-5 sm:px-8 lg:px-0">
         <div className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-12">
           <div>
-            <Link className="relative block h-20 w-[140px]" href="/" aria-label="Obligon LTD home">
-              <Image
-                src={assets.obligonLogo}
-                fill
-                alt="Obligon LTD"
-                sizes="140px"
-                className="scale-[1.4] object-contain object-left origin-left"
-              />
+            <Link className="inline-flex min-h-11 items-center" href="/" aria-label="Obligon LTD home">
+              <DashboardLogo width={148} />
             </Link>
-            <p className="mt-8 max-w-sm text-base leading-[26px] text-white/60">
+            <p className="mt-6 max-w-sm text-base leading-[26px] text-obligon-text">
               Obligon LTD provides fuel management tools for individuals and businesses, with access to approved
               stations and partner services in Nigeria.
             </p>
@@ -55,11 +48,11 @@ export function Footer() {
 
           {footerColumns.map((column) => (
             <div key={column.title}>
-              <h3 className="text-[13px] font-normal text-obligon-lime">{column.title}</h3>
+              <h3 className="text-[13px] font-semibold text-obligon-green">{column.title}</h3>
               <ul className="mt-6 space-y-4">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <Link className="text-sm leading-5 text-white/60 transition hover:text-white" href={link.href}>
+                    <Link className="text-sm leading-5 text-obligon-text transition hover:text-obligon-green" href={link.href}>
                       {link.label}
                     </Link>
                   </li>
@@ -69,7 +62,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-16 pt-8 text-center text-[13px] leading-4 text-white/60">
+        <div className="mt-16 border-t border-obligon-border pt-8 text-center text-[13px] leading-4 text-obligon-text">
           &copy; {new Date().getFullYear()} Obligon LTD. Registered in the Federal Republic of Nigeria. All rights reserved.
         </div>
       </div>

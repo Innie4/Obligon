@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/shared/Providers";
 import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
+import { resolveCanonicalAppOrigin } from "@/lib/https-security";
 
 const inter = localFont({
   src: "./fonts/Inter-variable.woff2",
@@ -21,6 +22,7 @@ const plusJakarta = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(resolveCanonicalAppOrigin(process.env.NEXT_PUBLIC_APP_URL)),
   title: "Obligon LTD | Fuel Cards and Spending Controls",
   description: "Fuel cards, spending controls, recorded transactions, and approved station access for individuals and businesses in Nigeria.",
   // app/icon.svg is picked up automatically and emitted as the favicon link, but
